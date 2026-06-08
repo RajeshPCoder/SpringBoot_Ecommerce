@@ -31,3 +31,12 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Sensitive Application Configurations ###
+application-local.properties
+.env
+*.local
+
+### OS Specific Files ###
+.DS_Store
+Thumbs.db

@@ -1,10 +1,13 @@
 package com.eCommerce.sb_ecom.Service;
 
 import com.eCommerce.sb_ecom.model.Category;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class CategoryServiceImpl implements CategoryService{
@@ -29,10 +32,25 @@ public class CategoryServiceImpl implements CategoryService{
     @Override
     public String deleteCategory(Long categoryId) {
         Category category= categories.stream().filter(c -> c.getCategoryId().equals(categoryId))
-                .findFirst().orElse(null);
+                .findFirst().orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND,"resource not found"));
         if(category == null) return "category not found";
 
         categories.remove(category);
         return "category with categroyid: "+categoryId+" deleted successfully!!";
+    }
+
+    @Override
+    public Category updateCategory(Category category, Long categoryId) {
+        Optional<Category> optionalCategory= categories.stream()
+                .filter(c-> c.getCategoryId().equals(category.getCategoryId())).findFirst();
+
+        if(optionalCategory.isPresent()){
+            Category existingCategory= optionalCategory.get();
+            existingCategory.setCategoryName(category.getCategoryName());
+            return existingCategory;
+        }else{
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,"category not found");
+        }
+
     }
 }

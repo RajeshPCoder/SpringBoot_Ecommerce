@@ -5,12 +5,16 @@ import com.eCommerce.sb_ecom.Service.CategoryService;
 import com.eCommerce.sb_ecom.Service.CategoryServiceImpl;
 import com.eCommerce.sb_ecom.model.Category;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @RestController
+@RequestMapping("/api")
 public class CategoryController {
 
     @Autowired
@@ -20,22 +24,40 @@ public class CategoryController {
 //        this.serviceCategory = serviceCategory;
 //    }
 
-    @GetMapping("/api/public/categories")
-    public List<Category> getAllCategories(){
-        return serviceCategory.getAllCategories();
+    @GetMapping("/public/categories")
+//    @RequestMapping(value="/api/public/categories", method = RequestMethod.GET)
+    public ResponseEntity<List<Category>> getAllCategories(){
+        List<Category> category=serviceCategory.getAllCategories();
+        return new ResponseEntity<>(category, HttpStatus.OK);
     }
 
-    @PostMapping("/api/public/categories")
-    public String createCategory(@RequestBody Category category){
+    @PostMapping("/public/categories")
+    public ResponseEntity<String> createCategory(@RequestBody Category category){
         serviceCategory.createCategory(category);
-        return "category added successfully!";
+        return new ResponseEntity<>("category added successfully!", HttpStatus.CREATED);
+    }
+    //Response entity controls the response string and status code
+
+    @DeleteMapping("/admin/categories/{categoryId}")
+    public ResponseEntity<String> deleteCategory(@PathVariable("categoryId") Long categoryId){
+        try {
+            String status = serviceCategory.deleteCategory(categoryId);
+            return new ResponseEntity<>(status, HttpStatus.OK);
+        }catch(ResponseStatusException e){
+            return new ResponseEntity<>(e.getReason(), e.getStatusCode());
+        }
+    }
+    @PutMapping("/public/categories/categoryId")
+    public ResponseEntity<String> updateCategory(@RequestBody Category category, @PathVariable Long categoryId){
+        try{
+            Category savedCategory=serviceCategory.updateCategory(category, categoryId);
+            return new ResponseEntity<>("category with categoryId "+categoryId+" has been updated",HttpStatus.OK);
+        }catch(ResponseStatusException e){
+            return new ResponseEntity<>(e.getReason(), e.getStatusCode());
+        }
     }
 
-    @DeleteMapping("api/admin/categories/{categoryId}")
-    public String deleteCategory(@PathVariable("categoryId") Long categoryId){
-        String status=serviceCategory.deleteCategory(categoryId);
-        return status;
-    }
+
 
 
 
